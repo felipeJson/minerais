@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Interativo dos Minerais: Química e Geologia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfaf6;
+            color: #4a4a4a;
+        }
+        .active-nav {
+            color: #c79a3b;
+            font-weight: 600;
+        }
+        .content-card {
+            background-color: #fff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 280px;
+            width: 100%;
+            max-width: 280px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-md">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="font-bold text-xl text-stone-700">🔬 Mundo dos Minerais</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#conceitos" class="nav-link text-stone-600 hover:text-amber-600 px-3 py-2 rounded-md text-sm font-medium">Conceitos</a>
+                        <a href="#quimica" class="nav-link text-stone-600 hover:text-amber-600 px-3 py-2 rounded-md text-sm font-medium">Estrutura Química</a>
+                        <a href="#impactos" class="nav-link text-stone-600 hover:text-amber-600 px-3 py-2 rounded-md text-sm font-medium">Impactos</a>
+                        <a href="#vida" class="nav-link text-stone-600 hover:text-amber-600 px-3 py-2 rounded-md text-sm font-medium">Na Biologia</a>
+                        <a href="#sociedade" class="nav-link text-stone-600 hover:text-amber-600 px-3 py-2 rounded-md text-sm font-medium">Na Sociedade</a>
+                        <a href="#ciclos" class="nav-link text-stone-600 hover:text-amber-600 px-3 py-2 rounded-md text-sm font-medium">Ciclos</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- CONCEITOS FUNDAMENTAIS -->
+        <section id="conceitos" class="mb-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4 text-center">O Que São Minerais?</h2>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-12">
+                Minerais são a base da geologia. Definidos como substâncias sólidas, inorgânicas, com composição química definida e um **arranjo cristalino** perfeito. Explore os conceitos chave.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div class="content-card p-6 text-center">
+                    <h3 class="text-xl font-semibold text-amber-700 mb-2">MINERAL</h3>
+                    <p class="text-stone-600">A substância pura e cristalina, identificada por sua fórmula e estrutura atômica (e.g., Quartzo - **SiO₂**).</p>
+                </div>
+                <div class="content-card p-6 text-center">
+                    <h3 class="text-xl font-semibold text-amber-700 mb-2">MINÉRIO</h3>
+                    <p class="text-stone-600">Um mineral ou agregado com concentração econômica que justifica sua extração (e.g., Bauxita para Alumínio).</p>
+                </div>
+                <div class="content-card p-6 text-center">
+                    <h3 class="text-xl font-semibold text-amber-700 mb-2">ROCHA</h3>
+                    <p class="text-stone-600">Um agregado natural de um ou mais minerais, formando a crosta terrestre (e.g., Granito, composto por Quartzo, Feldspato e Mica).</p>
+                </div>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-stone-800 mb-6 text-center">Propriedades Físicas: Escala de Mohs</h3>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-12">A **dureza** é a resistência do mineral ao ser riscado. A Escala de Mohs varia de 1 (Talco) a 10 (Diamante). A escala é relativa e não linear. Passe o mouse para ver os minerais de referência.</p>
+
+            <div id="mohs-scale" class="flex flex-col md:flex-row justify-center items-center gap-2 bg-white p-4 rounded-xl shadow-inner">
+            </div>
+            <div id="mohs-info" class="mt-4 text-center p-4 bg-amber-50 rounded-lg min-h-[80px] flex items-center justify-center">
+                <p class="text-stone-700 font-medium">Passe o mouse sobre um nível da escala para ver o mineral.</p>
+            </div>
+
+        </section>
+
+        <hr class="my-20 border-t-2 border-stone-200">
+        
+        <!-- QUÍMICA E ESTRUTURA -->
+        <section id="quimica" class="mb-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4 text-center">A Estrutura Atômica dos Minerais</h2>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-12">
+                A composição química e o tipo de ligação atômica são os fatores primários que definem todas as propriedades físicas de um mineral, como dureza, clivagem e ponto de fusão.
+            </p>
+
+            <h3 class="text-2xl font-bold text-stone-800 mb-6 text-center">Tipos de Ligações Mais Comuns</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="content-card p-6 text-center bg-blue-50 border-blue-200">
+                    <h4 class="text-xl font-semibold text-blue-700 mb-2">IÔNICA</h4>
+                    <p class="text-stone-600">Ocorre pela atração eletrostática entre íons com cargas opostas (transferência de elétrons). Resulta em estruturas rígidas. Exemplo: Halita (**NaCl**).</p>
+                </div>
+                <div class="content-card p-6 text-center bg-green-50 border-green-200">
+                    <h4 class="text-xl font-semibold text-green-700 mb-2">COVALENTE</h4>
+                    <p class="text-stone-600">Ocorre pelo compartilhamento de elétrons. Gera os minerais mais duros e quimicamente resistentes (e.g., Diamante, composto por Carbono puro).</p>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-stone-800 mb-6 text-center">Classificação Química (Ânion Principal)</h3>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-8">Os minerais são classificados pelo seu ânion ou grupo aniônico dominante:</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                 <div class="content-card p-6 text-center">
+                    <h4 class="text-xl font-semibold text-amber-700 mb-2">SILICATOS</h4>
+                    <p class="text-stone-600 font-mono text-xl">**SiO₄⁴⁻**</p>
+                    <p class="text-sm text-stone-500 mt-2">O grupo mais abundante (mais de 90% da crosta). Sua unidade básica é o tetraedro de sílica. Exemplo: Feldspato.</p>
+                </div>
+                <div class="content-card p-6 text-center">
+                    <h4 class="text-xl font-semibold text-amber-700 mb-2">ÓXIDOS</h4>
+                    <p class="text-stone-600 font-mono text-xl">**O²⁻**</p>
+                    <p class="text-sm text-stone-500 mt-2">Minerais onde o Oxigênio é ligado a metais. Exemplo: Hematita (**Fe₂O₃**), uma importante fonte de Ferro.</p>
+                </div>
+                <div class="content-card p-6 text-center">
+                    <h4 class="text-xl font-semibold text-amber-700 mb-2">SULFETOS</h4>
+                    <p class="text-stone-600 font-mono text-xl">**S²⁻**</p>
+                    <p class="text-sm text-stone-500 mt-2">Enxofre ligado a um metal. Muitos são minérios valiosos. Exemplo: Pirita (**FeS₂**) ou Galena (**PbS**).</p>
+                </div>
+            </div>
+
+        </section>
+
+        <hr class="my-20 border-t-2 border-stone-200">
+
+        <!-- IMPACTOS E PROCESSOS -->
+        <section id="impactos" class="mb-20 scroll-mt-20">
+             <h2 class="text-3xl font-bold text-stone-800 mb-4 text-center">Extração, Processamento e Contaminação</h2>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-12">O processo mineral envolve quebra física e separação química. Os impactos ambientais, especialmente a contaminação por metais pesados, são complexos e graves.</p>
+
+            <div class="bg-white p-8 rounded-xl shadow-lg mb-16">
+                 <h3 class="text-2xl font-bold text-stone-800 mb-6 text-center">Etapas do Beneficiamento Mineral</h3>
+                 <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 text-center">
+                    <div class="p-4 bg-stone-100 rounded-lg"><span class="font-semibold">1. BRITAGEM</span><p class="text-sm">Redução inicial da rocha.</p></div>
+                    <div class="text-2xl text-amber-500 font-sans">&rarr;</div>
+                    <div class="p-4 bg-stone-100 rounded-lg"><span class="font-semibold">2. MOAGEM</span><p class="text-sm">Transformação em pó fino.</p></div>
+                    <div class="text-2xl text-amber-500 font-sans">&rarr;</div>
+                    <div class="p-4 bg-stone-100 rounded-lg"><span class="font-semibold">3. CONCENTRAÇÃO</span><p class="text-sm">Separação do mineral de interesse.</p></div>
+                    <div class="text-2xl text-amber-500 font-sans">&rarr;</div>
+                    <div class="p-4 bg-stone-100 rounded-lg"><span class="font-semibold">4. REFINO</span><p class="text-sm">Purificação química final.</p></div>
+                 </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="content-card p-8">
+                    <h3 class="text-2xl font-bold text-stone-800 mb-4">Drenagem Ácida de Mina (DAM)</h3>
+                    <p class="text-stone-600 mb-4">É um grave problema químico. A exposição de minerais sulfetados (**FeS₂**) ao ar e à água gera Ácido Sulfúrico (**H₂SO₄**).</p>
+                    <p class="font-semibold text-stone-700">O **pH** baixo aumenta dramaticamente a solubilidade de metais pesados (Cádmio, Chumbo) na água, causando contaminação em larga escala.</p>
+                </div>
+                <div class="content-card p-8 bg-red-50 border-2 border-red-200">
+                    <h3 class="text-2xl font-bold text-red-800 mb-4">Consequências dos Desastres</h3>
+                    <p class="text-red-700 mb-4">Rompimentos de barragens (Mariana, 2015; Brumadinho, 2019) liberam rejeitos que alteram a química dos ecossistemas. Além das perdas humanas, o lodo químico afeta o **pH** da água e a biodiversidade por décadas.</p>
+                    <p class="font-semibold text-red-800">A segurança e a regulamentação rígida são essenciais para mitigar o risco.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-20 border-t-2 border-stone-200">
+
+        <!-- MINERAIS NA BIOLOGIA -->
+        <section id="vida" class="mb-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4 text-center">Sais Minerais: Química Essencial à Vida</h2>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-12">Os minerais, na forma de íons (cátions e ânions), são fundamentais para os processos bioquímicos. Clique para explorar a função biológica e sua forma química ativa.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="md:col-span-1">
+                    <h3 class="text-2xl font-semibold text-stone-700 mb-4 text-center">Macronutrientes</h3>
+                    <div id="macro-nutrients" class="flex flex-col space-y-2"></div>
+                </div>
+                <div class="md:col-span-1 flex items-center justify-center bg-white p-6 rounded-xl shadow-lg min-h-[250px]">
+                     <div id="mineral-info" class="text-center">
+                        <p class="text-stone-700 font-medium text-lg">Selecione um mineral para ver a fórmula iônica e a função.</p>
+                     </div>
+                </div>
+                <div class="md:col-span-1">
+                    <h3 class="text-2xl font-semibold text-stone-700 mb-4 text-center">Micronutrientes</h3>
+                    <div id="micro-nutrients" class="flex flex-col space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-20 border-t-2 border-stone-200">
+
+        <!-- MINERAIS E SOCIEDADE -->
+        <section id="sociedade" class="mb-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4 text-center">Aplicações e Impacto Socioeconômico</h2>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-12">O desenvolvimento tecnológico e o bem-estar social dependem diretamente da disponibilidade de recursos minerais, desde os insumos agrícolas até a tecnologia de ponta.</p>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="content-card p-6">
+                        <h3 class="text-xl font-semibold text-amber-700 mb-2">Tecnologia e Indústria</h3>
+                        <p class="text-stone-600">O **Silício** é a base dos semicondutores. Minerais como **Lítio, Cobalto e Níquel** são estratégicos para as baterias de íons-lítio, fundamentais para veículos elétricos e eletrônicos.</p>
+                    </div>
+                    <div class="content-card p-6">
+                        <h3 class="text-xl font-semibold text-amber-700 mb-2">Agricultura e Saúde</h3>
+                        <p class="text-stone-600">O uso de **fertilizantes NPK** (Nitrogênio, Fósforo e Potássio) aumenta a produtividade agrícola global. Na saúde, o **Iodo** (no sal) e o **Flúor** (na água) são minerais preventivos.</p>
+                    </div>
+                    <div class="content-card p-6 col-span-1 md:col-span-2">
+                        <h3 class="text-xl font-semibold text-amber-700 mb-2">Economia e Geopolítica</h3>
+                        <p class="text-stone-600">A mineração é um pilar econômico, representando cerca de 3% do PIB brasileiro. A disputa por **minerais estratégicos** (Nióbio, Terras-Raras) molda as relações geopolíticas internacionais.</p>
+                    </div>
+                </div>
+                <div class="content-card p-6 flex flex-col items-center justify-center">
+                    <h3 class="text-xl font-semibold text-amber-700 mb-4">Mineração no PIB</h3>
+                    <div class="chart-container">
+                        <canvas id="gdpChart"></canvas>
+                    </div>
+                    <p class="text-center mt-4 text-stone-600 text-sm">Distribuição do Produto Interno Bruto (PIB) do Brasil em relação ao setor mineral.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-20 border-t-2 border-stone-200">
+
+        <!-- CICLOS BIOGEOQUÍMICOS -->
+        <section id="ciclos" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-4 text-center">Os Ciclos Biogeoquímicos</h2>
+            <p class="text-center text-lg text-stone-600 max-w-3xl mx-auto mb-12">Os minerais não são consumidos, mas sim reciclados. Os ciclos biogeoquímicos garantem o fluxo constante de elementos entre os sistemas geológico, biológico e hídrico.</p>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="content-card p-8">
+                    <h3 class="text-2xl font-bold text-stone-800 mb-6 text-center">Ciclo do Fósforo (P)</h3>
+                    <p class="text-stone-600 mb-4">É um ciclo lento, sem fase gasosa. O fósforo é liberado das **rochas fosfatadas** por **intemperismo**, tornando-se biodisponível como íon **fosfato** (**PO₄³⁻**), essencial para a vida (DNA/RNA, ATP).</p>
+                    <div class="space-y-4 text-center">
+                        <div class="p-3 bg-stone-100 rounded-lg">Rochas Fosfatadas</div>
+                        <div class="text-xl text-amber-500 font-sans">&darr; <span class="text-sm text-stone-500">Intemperismo (libera **PO₄³⁻**)</span></div>
+                        <div class="p-3 bg-green-100 rounded-lg">Absorção Biológica e Decomposição</div>
+                    </div>
+                </div>
+                <div class="content-card p-8">
+                    <h3 class="text-2xl font-bold text-stone-800 mb-6 text-center">Ciclo do Ferro (Fe)</h3>
+                    <p class="text-stone-600 mb-4">O ciclo é dominado por reações de **Oxirredução (Redox)**. Em condições anóxicas (sem **O₂**), o Ferro é solúvel como **Fe²⁺** (ferroso). Em condições aeróbicas, oxida-se e precipita como **Fe³⁺** (férrico), menos solúvel.</p>
+                    <div class="space-y-4 text-center">
+                        <div class="p-3 bg-stone-100 rounded-lg">Minerais (Ex. **Fe₂O₃**)</div>
+                        <div class="text-xl text-amber-500 font-sans">&darr; <span class="text-sm text-stone-500">Redução/Solução (**Fe²⁺**)</span></div>
+                        <div class="p-3 bg-red-100 rounded-lg">Oxidação/Precipitação (**Fe³⁺**)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-white mt-20">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center">
+            <p>Painel Interativo dos Minerais &copy; 2025</p>
+            <p class="text-sm text-stone-400 mt-1">Desenvolvido para uma exploração aprofundada da geologia e da química.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            const mohsData = [
+                { level: 1, name: 'Talco', color: 'bg-gray-200', textColor: 'text-gray-800' },
+                { level: 2, name: 'Gipsita', color: 'bg-stone-200', textColor: 'text-stone-800' },
+                { level: 3, name: 'Calcita', color: 'bg-orange-200', textColor: 'text-orange-800' },
+                { level: 4, name: 'Fluorita', color: 'bg-yellow-200', textColor: 'text-yellow-800' },
+                { level: 5, name: 'Apatita', color: 'bg-lime-200', textColor: 'text-lime-800' },
+                { level: 6, name: 'Ortoclásio', color: 'bg-green-200', textColor: 'text-green-800' },
+                { level: 7, name: 'Quartzo', color: 'bg-teal-200', textColor: 'text-teal-800' },
+                { level: 8, name: 'Topázio', color: 'bg-cyan-200', textColor: 'text-cyan-800' },
+                { level: 9, name: 'Coríndon', color: 'bg-blue-200', textColor: 'text-blue-800' },
+                { level: 10, name: 'Diamante', color: 'bg-indigo-200', textColor: 'text-indigo-800' },
+            ];
+
+            const mohsScaleContainer = document.getElementById('mohs-scale');
+            const mohsInfoContainer = document.getElementById('mohs-info');
+
+            // Renderiza a escala de Mohs
+            mohsData.forEach(mineral => {
+                const scaleItem = document.createElement('div');
+                scaleItem.className = `w-full md:w-10 h-10 flex items-center justify-center font-bold rounded-lg cursor-pointer transition-transform duration-200 hover:scale-110 ${mineral.color} ${mineral.textColor}`;
+                scaleItem.textContent = mineral.level;
+                scaleItem.dataset.name = mineral.name;
+                mohsScaleContainer.appendChild(scaleItem);
+            });
+            
+            // Adiciona interatividade (hover) à escala de Mohs
+            mohsScaleContainer.addEventListener('mouseover', function (e) {
+                if (e.target.dataset.name) {
+                    mohsInfoContainer.innerHTML = `<p class="font-bold text-lg">${e.target.textContent} (${e.target.dataset.name}): <span class="font-medium text-stone-600">Resistência ao risco.</span></p>`;
+                }
+            });
+
+            mohsScaleContainer.addEventListener('mouseout', function () {
+                mohsInfoContainer.innerHTML = `<p class="text-stone-700 font-medium">Passe o mouse sobre um nível da escala para ver o mineral.</p>`;
+            });
+
+            // Dados dos minerais para a seção de Biologia (Usando Unicode/Texto Simples)
+            const mineralsData = {
+                macro: {
+                    'Cálcio (Ca)': {formula: 'Ca²⁺', function: 'Cátion essencial para a formação de ossos, dentes, e é crucial na coagulação sanguínea e contração muscular.'},
+                    'Sódio (Na)': {formula: 'Na⁺', function: 'Cátion vital para a regulação do equilíbrio osmótico (fluidos no corpo) e para a transmissão de impulsos nervosos.'},
+                    'Potássio (K)': {formula: 'K⁺', function: 'Cátion chave para o ritmo cardíaco, função muscular e na manutenção do potencial de membrana celular.'},
+                    'Fósforo (P)': {formula: 'PO₄³⁻', function: 'Ânion crucial para o DNA, RNA, ATP (energia) e estrutura óssea.'},
+                    'Magnésio (Mg)': {formula: 'Mg²⁺', function: 'Cofator para centenas de reações enzimáticas, incluindo síntese proteica e metabolismo energético.'}
+                },
+                micro: {
+                    'Ferro (Fe)': {formula: 'Fe²⁺ / Fe³⁺', function: 'Componente central da hemoglobina, responsável pelo transporte de Oxigênio (O₂) no sangue. Sua valência muda conforme o ambiente.'},
+                    'Iodo (I)': {formula: 'I⁻', function: 'Ânion essencial para a síntese dos hormônios tireoidianos, que regulam o metabolismo basal.'},
+                    'Zinco (Zn)': {formula: 'Zn²⁺', function: 'Necessário para a cicatrização de feridas, a divisão celular e o fortalecimento da resposta imunológica.'},
+                    'Cobre (Cu)': {formula: 'Cu⁺ / Cu²⁺', function: 'Auxilia o metabolismo do Ferro e atua em enzimas que protegem contra danos celulares.'},
+                    'Selênio (Se)': {formula: 'Se²⁻', function: 'Poderoso antioxidante que protege as células contra o dano causado por radicais livres.'}
+                }
+            };
+            
+            const macroContainer = document.getElementById('macro-nutrients');
+            const microContainer = document.getElementById('micro-nutrients');
+            const mineralInfoPanel = document.getElementById('mineral-info');
+
+            function createMineralButton(name, type) {
+                const button = document.createElement('button');
+                button.textContent = name;
+                button.className = `mineral-btn w-full text-left p-3 rounded-lg transition-colors duration-200 ${type === 'macro' ? 'bg-blue-100 hover:bg-blue-200 text-blue-800' : 'bg-green-100 hover:bg-green-200 text-green-800'}`;
+                button.dataset.name = name;
+                button.dataset.type = type;
+                return button;
+            }
+
+            // Renderiza botões de macronutrientes
+            Object.keys(mineralsData.macro).forEach(name => {
+                macroContainer.appendChild(createMineralButton(name, 'macro'));
+            });
+
+            // Renderiza botões de micronutrientes
+            Object.keys(mineralsData.micro).forEach(name => {
+                microContainer.appendChild(createMineralButton(name, 'micro'));
+            });
+            
+            // Adiciona evento de clique aos botões para atualizar o painel central
+            document.querySelectorAll('.mineral-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    // Remove destaque de todos os botões
+                    document.querySelectorAll('.mineral-btn').forEach(btn => btn.classList.remove('font-bold', 'ring-2', 'ring-amber-500'));
+                    // Adiciona destaque ao botão clicado
+                    e.target.classList.add('font-bold', 'ring-2', 'ring-amber-500');
+
+                    const { name, type } = e.target.dataset;
+                    const data = mineralsData[type][name];
+                    mineralInfoPanel.innerHTML = `
+                        <h4 class="font-bold text-xl mb-2 text-stone-800">${name}</h4>
+                        <p class="font-mono text-xl text-amber-600 mb-3">${data.formula}</p>
+                        <p class="text-stone-600">${data.function}</p>`;
+                });
+            });
+
+            // Configuração do gráfico de rosca (Chart.js)
+            const ctx = document.getElementById('gdpChart').getContext('2d');
+            const gdpChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mineração', 'Outros Setores'],
+                    datasets: [{
+                        data: [3, 97], // 3% do PIB para mineração
+                        backgroundColor: ['#c79a3b', '#e7e5e4'],
+                        borderColor: ['#fdfaf6'],
+                        borderWidth: 4,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#4a4a4a',
+                                font: {
+                                    size: 14,
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}% do PIB`;
+                                },
+                                title: function(context) {
+                                    return 'Participação Econômica';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Script para navegação e destaque de seção ativa (scroll spy)
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    // Ativa a seção um pouco antes de atingir o topo para melhor UX
+                    if (pageYOffset >= sectionTop - 100) { 
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active-nav');
+                    if (link.getAttribute('href').substring(1) === current) {
+                        link.classList.add('active-nav');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
